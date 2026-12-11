@@ -1,7 +1,9 @@
 Package: ssh-remote
 Version: {{ VERSION }}
 Architecture: all
-Depends: openssh-client, bash
-Maintainer: Andrei Ruslantsev <test@example.com>
-Description: Sets up remote tunnel
- Sets up remote tunnel
+Depends: openssh-client
+Maintainer: Andrei Ruslantsev <45721959+aruslantsev@users.noreply.github.com>
+Description: Reverse SSH tunnel at boot via systemd or OpenRC
+ Sets up a reverse SSH tunnel (ssh -R) at system startup so a host without
+ a public IP can be reached through a bounce server. Supports systemd
+ template units and OpenRC multi-instance symlinks.
