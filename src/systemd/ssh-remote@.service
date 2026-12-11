@@ -3,11 +3,12 @@ Description=SSH tunnel, config %I
 Requires=network-online.target
 Wants=network-online.target
 After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=10
 
 [Service]
-ExecStartPre=/bin/sleep 5
-ExecStart=ssh -o TCPKeepAlive=no -o ExitOnForwardFailure=yes -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -N -R ${remote_port}:localhost:${destination_port} -i ${identityfile} ${remote_user}@${remote_host}
 EnvironmentFile=/etc/ssh-remote/ssh-remote.%i
+ExecStart=ssh -o TCPKeepAlive=no -o ExitOnForwardFailure=yes -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/etc/ssh-remote/known_hosts -N -R ${remote_port}:localhost:${destination_port} -i ${identityfile} ${remote_user}@${remote_host}
 Restart=always
 RestartSec=5
 

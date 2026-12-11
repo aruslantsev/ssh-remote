@@ -1,22 +1,27 @@
 Name:       ssh-remote
 Version:    {{ VERSION }}
 Release:    1%{?dist}
-Summary:    Sets up remote tunnel
+Summary:    Reverse SSH tunnel at boot via systemd or OpenRC
 License:    GPLv3+
 BuildArch:  noarch
 
 Requires:   openssh-clients
-Requires:   bash
 
 %define _unitdir /usr/lib/systemd/system
 
 %description
-Sets up remote tunnel
+Sets up a reverse SSH tunnel (ssh -R) at system startup so a host without
+a public IP can be reached through a bounce server. Supports systemd
+template units and OpenRC multi-instance symlinks.
 
 %install
 install -D -m 644 src/systemd/ssh-remote@.service %{buildroot}%{_unitdir}/ssh-remote@.service
+install -D -m 755 src/init.d/ssh-remote %{buildroot}%{_initddir}/ssh-remote
 install -D -m 644 src/conf.d/ssh-remote.example %{buildroot}%{_sysconfdir}/ssh-remote/ssh-remote.example
 
 %files
+%doc README.md Changelog.md
+%license LICENSE
 %{_unitdir}/ssh-remote@.service
-%config %{_sysconfdir}/ssh-remote/ssh-remote.example
+%{_initddir}/ssh-remote
+%{_sysconfdir}/ssh-remote/ssh-remote.example

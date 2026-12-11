@@ -1,3 +1,8 @@
+# Copy to /etc/ssh-remote/ssh-remote.<name> and adjust.
+# Identity key should be mode 0600, owned by the user running the service (usually root).
+# Pin the bounce host key once:
+#   ssh-keyscan -H example.com >> /etc/ssh-remote/known_hosts
+
 remote_port=10022
 destination_port=22
 identityfile="/etc/ssh-remote/id_ed25519_nopasswd"

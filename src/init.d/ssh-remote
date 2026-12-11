@@ -1,13 +1,13 @@
 #!/sbin/openrc-run
 # Copyright 2025 Andrei Ruslantsev
-# Distributed under the terms of the GNU General Public License v2
+# Distributed under the terms of the GNU General Public License v3
 
 description="set up remote tunnel using ssh"
 supervisor="supervise-daemon"
 supervise_daemon_args="-D 5 -m 0"
 
 command="ssh"
-command_args="-o TCPKeepAlive=no -o ExitOnForwardFailure=yes -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -N -R ${remote_port}:localhost:${destination_port:-22} -i ${identityfile} ${remote_user}@${remote_host}"
+command_args="-o TCPKeepAlive=no -o ExitOnForwardFailure=yes -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/etc/ssh-remote/known_hosts -N -R ${remote_port}:localhost:${destination_port:-22} -i ${identityfile} ${remote_user}@${remote_host}"
 
 depend() {
 	use logger dns net
@@ -16,8 +16,18 @@ depend() {
 start_pre() {
 	if [ "${RC_SVCNAME#*.}" = "$RC_SVCNAME" ]; then
 		eerror "${RC_SVCNAME} cannot be started directly. You must create"
-		eerror "symbolic links to it add those to the appropriate runlevels."
+		eerror "symbolic links to it and add those to the appropriate runlevels."
 		return 1
 	fi
 
+	if [ -z "${remote_port}" ] || [ -z "${identityfile}" ] \
+		|| [ -z "${remote_user}" ] || [ -z "${remote_host}" ]; then
+		eerror "Required: remote_port, identityfile, remote_user, remote_host"
+		return 1
+	fi
+
+	if [ ! -f "${identityfile}" ]; then
+		eerror "Identity file not found: ${identityfile}"
+		return 1
+	fi
 }
